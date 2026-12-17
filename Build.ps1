@@ -64,6 +64,7 @@ try {
 $references = @('System.dll','System.Core.dll','System.Drawing.dll','System.Windows.Forms.dll','System.Xaml.dll',
     'Microsoft.CSharp.dll','WPF\WindowsBase.dll','WPF\PresentationCore.dll','WPF\PresentationFramework.dll') |
     ForEach-Object { '/reference:' + (Join-Path $framework $_) }
-& $compiler /nologo /target:winexe /optimize+ /platform:x64 /codepage:65001 "/out:$exe" "/win32icon:$ico" "/win32manifest:$PSScriptRoot\app.manifest" @references "/resource:$PSScriptRoot\Widget.xaml,Widget.xaml" "$PSScriptRoot\NetworkTrace.cs" "$PSScriptRoot\TrafficMeter.cs" "$PSScriptRoot\Widget.cs"
+$resources = @('Widget.xaml', 'Christmas.xaml') | ForEach-Object { "/resource:$PSScriptRoot\$_,$_" }
+& $compiler /nologo /target:winexe /optimize+ /platform:x64 /codepage:65001 "/out:$exe" "/win32icon:$ico" "/win32manifest:$PSScriptRoot\app.manifest" @references @resources "$PSScriptRoot\NetworkTrace.cs" "$PSScriptRoot\TrafficMeter.cs" "$PSScriptRoot\Widget.cs"
 if ($LASTEXITCODE -ne 0) { throw 'Compile failed.' }
 Get-Item -LiteralPath $exe | Select-Object FullName,Length

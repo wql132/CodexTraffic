@@ -2,7 +2,18 @@
 
 在 Windows 桌面查看 ChatGPT 和 Codex 的今日用量与实时网速。浮窗默认置顶，单击即可展开两个应用各自的下载量和上传量。
 
-**[下载 Windows x64 单文件版](https://github.com/wql132/CodexTraffic/releases/latest/download/CodexTraffic.exe)** · [查看版本与校验文件](https://github.com/wql132/CodexTraffic/releases/latest)
+**[下载 GitHub 最新发布版（Windows x64）](https://github.com/wql132/CodexTraffic/releases/latest/download/CodexTraffic.exe)** · [查看版本与校验文件](https://github.com/wql132/CodexTraffic/releases/latest)
+
+## 圣诞树皮肤
+
+从 1.1.0 起，首次启动默认显示圣诞树。右键浮窗或托盘图标，取消勾选「圣诞树皮肤」即可恢复经典深蓝，重新勾选可随时换回。选择会自动保存。圣诞树、积雪和灯串均为内置静态矢量图形，换肤时后台统计继续运行。
+
+<p>
+  <img src="christmas-compact.png" width="264" alt="圣诞树浮窗，薄荷绿代表下载，金色代表上传">
+  <img src="christmas-details.png" width="332" alt="圣诞树皮肤的应用流量明细">
+</p>
+
+## 经典深蓝皮肤
 
 <p>
   <img src="compact.png" width="204" alt="置顶小浮窗，显示今日流量和实时上下行速度">
@@ -23,10 +34,10 @@
 
 | 操作 | 效果 |
 | --- | --- |
-| 单击浮窗 | 查看今天、昨天或本月的分应用统计。绿色向下箭头代表下载，蓝色向上箭头代表上传 |
+| 单击浮窗 | 查看今天、昨天或本月的分应用统计。向下箭头代表下载，向上箭头代表上传 |
 | 拖动小浮窗或明细标题栏 | 调整位置，下次启动恢复 |
 | 单击右上角折叠按钮 | 收起明细 |
-| 右键浮窗或系统托盘图标 | 切换置顶、登录启动、隐藏浮窗或退出 |
+| 右键浮窗或系统托盘图标 | 切换圣诞树皮肤、置顶、登录启动，或隐藏浮窗、退出统计 |
 | 单击托盘图标 | 恢复隐藏的浮窗，或切换明细 |
 | 再次双击 EXE | 唤出已有实例，避免重复计数 |
 

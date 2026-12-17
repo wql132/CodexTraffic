@@ -7,6 +7,30 @@
         FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="12" Foreground="#F0F6FF"
         TextOptions.TextFormattingMode="Display">
   <Window.Resources>
+    <!-- Skin values are resolved from Shell before falling back to the classic theme. -->
+    <Thickness x:Key="CardInset">7</Thickness>
+    <Thickness x:Key="ReadoutInset">20,15,20,16</Thickness>
+    <Thickness x:Key="DetailsInset">25,20,25,19</Thickness>
+    <Thickness x:Key="FoldInset">0</Thickness>
+    <Thickness x:Key="TitleInset">0</Thickness>
+    <GridLength x:Key="HeaderHeight">30</GridLength>
+    <LinearGradientBrush x:Key="Surface" StartPoint="0,0" EndPoint="0.88,1">
+      <GradientStop Color="#18283E" Offset="0"/>
+      <GradientStop Color="#101927" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Edge" Color="#52647B"/>
+    <SolidColorBrush x:Key="Hint" Color="#C7D5E5"/>
+    <SolidColorBrush x:Key="Down" Color="#62EDD1"/>
+    <SolidColorBrush x:Key="Up" Color="#94C3FF"/>
+    <SolidColorBrush x:Key="Hover" Color="#2A3A50"/>
+    <SolidColorBrush x:Key="Active" Color="#344660"/>
+    <SolidColorBrush x:Key="TabLabel" Color="#A9B8CC"/>
+    <SolidColorBrush x:Key="Fold" Color="#25354C"/>
+    <SolidColorBrush x:Key="Chevron" Color="#D2E3F7"/>
+    <SolidColorBrush x:Key="Tabs" Color="#0E1828"/>
+    <SolidColorBrush x:Key="Divider" Color="#2B3B50"/>
+    <SolidColorBrush x:Key="Muted" Color="#A4B9D0"/>
+    <SolidColorBrush x:Key="Ink" Color="#F0F6FF"/>
     <Style TargetType="TextBlock">
       <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
@@ -23,14 +47,14 @@
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
             <Border x:Name="Pill" Background="Transparent" CornerRadius="6" Padding="12,4">
-              <TextBlock x:Name="Caption" Foreground="#A9B8CC" Text="{TemplateBinding Content}" HorizontalAlignment="Center"/>
+              <TextBlock x:Name="Caption" Foreground="{DynamicResource TabLabel}" Text="{TemplateBinding Content}" HorizontalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Pill" Property="Background" Value="#2A3A50"/>
+                <Setter TargetName="Pill" Property="Background" Value="{DynamicResource Hover}"/>
               </Trigger>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="Pill" Property="Background" Value="#344660"/>
+                <Setter TargetName="Pill" Property="Background" Value="{DynamicResource Active}"/>
                 <Setter TargetName="Caption" Property="Foreground" Value="#FFFFFF"/>
               </Trigger>
             </ControlTemplate.Triggers>
@@ -39,104 +63,115 @@
       </Setter>
     </Style>
   </Window.Resources>
-  <Border Margin="7" CornerRadius="15" BorderThickness="1" BorderBrush="#52647B">
-    <Border.Effect>
-      <DropShadowEffect Color="#050E20" BlurRadius="11" ShadowDepth="2" Direction="270" Opacity="0.34"/>
-    </Border.Effect>
-    <Border.Background>
-      <LinearGradientBrush StartPoint="0,0" EndPoint="0.88,1">
-        <GradientStop Color="#18283E" Offset="0"/>
-        <GradientStop Color="#101927" Offset="1"/>
-      </LinearGradientBrush>
-    </Border.Background>
-    <Grid>
-      <Grid Name="Compact" Margin="12,7,12,8" Background="Transparent" Cursor="Hand">
+  <Grid Name="Shell" TextElement.Foreground="{DynamicResource Ink}">
+    <Border Margin="{DynamicResource CardInset}" CornerRadius="15" BorderThickness="1"
+            BorderBrush="{DynamicResource Edge}" Background="{DynamicResource Surface}" IsHitTestVisible="False">
+      <Border.Effect>
+        <DropShadowEffect Color="#050E20" BlurRadius="11" ShadowDepth="2" Direction="270" Opacity="0.34"/>
+      </Border.Effect>
+    </Border>
+    <Control Template="{DynamicResource WinterCorner}" HorizontalAlignment="Right" VerticalAlignment="Top"
+             Margin="0,9,8,0" IsHitTestVisible="False" Focusable="False"/>
+    <Grid Name="Compact" Background="Transparent" Cursor="Hand">
+      <Control Template="{DynamicResource Fir}" Width="84" Height="96" Margin="1,1,0,0"
+               HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False" Focusable="False"/>
+      <Grid Margin="{DynamicResource ReadoutInset}">
         <Grid.RowDefinitions>
           <RowDefinition Height="26"/>
           <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
           <Ellipse Name="Dot" Fill="#56E5B4" Width="7" Height="7" Margin="0,1,7,0"/>
-          <TextBlock Name="SmallLabel" Text="AI 今日流量" Foreground="#C7D5E5"/>
+          <TextBlock Name="SmallLabel" Text="AI 今日流量" Foreground="{DynamicResource Hint}"/>
         </StackPanel>
-        <TextBlock Name="SmallTotal" Text="0 B" FontFamily="Segoe UI" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+        <Viewbox Margin="79,0,0,0" StretchDirection="DownOnly" HorizontalAlignment="Right">
+          <TextBlock Name="SmallTotal" Text="0 B" FontFamily="Segoe UI" FontSize="17" FontWeight="SemiBold"/>
+        </Viewbox>
         <Grid Grid.Row="1" Margin="0,2,0,0">
           <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <Path Data="M 5,0 L 5,11 M 1,7 L 5,11 L 9,7" Stroke="#54E7C6" StrokeThickness="1.7"
-                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                  VerticalAlignment="Center" Margin="0,1,5,0"/>
-            <TextBlock Name="DownRate" Text="0 B/s" Foreground="#62EDD1" FontSize="12.5" FontWeight="SemiBold"/>
-          </StackPanel>
-          <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
-            <Path Data="M 5,11 L 5,0 M 1,4 L 5,0 L 9,4" Stroke="#88B8FF" StrokeThickness="1.7"
-                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                  VerticalAlignment="Center" Margin="0,1,5,0"/>
-            <TextBlock Name="UpRate" Text="0 B/s" Foreground="#94C3FF" FontSize="12.5" FontWeight="SemiBold"/>
-          </StackPanel>
-        </Grid>
-      </Grid>
-      <Grid Name="Details" Margin="17,12,17,11" Visibility="Collapsed">
-        <Grid.RowDefinitions>
-          <RowDefinition Height="30"/>
-          <RowDefinition Height="43"/>
-          <RowDefinition Height="52"/>
-          <RowDefinition Height="27"/>
-          <RowDefinition Height="34"/>
-          <RowDefinition Height="34"/>
-          <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
-        <Grid Name="Handle" Background="Transparent" Cursor="SizeAll">
-          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <Image Name="Mark" Width="22" Height="22" Margin="0,0,7,0"/>
-            <TextBlock FontSize="14" FontWeight="SemiBold" Text="应用流量"/>
-          </StackPanel>
-          <Border Name="Minimize" HorizontalAlignment="Right" VerticalAlignment="Center" Width="27" Height="26"
-                  CornerRadius="6" Background="#25354C" ToolTip="收起" Cursor="Hand">
-            <Path Data="M0,0 L5,5 L10,0" Stroke="#D2E3F7" StrokeThickness="1.6" StrokeLineJoin="Round"
-                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
-          </Border>
-        </Grid>
-        <Border Grid.Row="1" Background="#0E1828" CornerRadius="8" Padding="3" VerticalAlignment="Center">
-          <UniformGrid Rows="1">
-            <RadioButton Name="Today" Content="今天" IsChecked="True"/>
-            <RadioButton Name="Yesterday" Content="昨天"/>
-            <RadioButton Name="Month" Content="本月"/>
-          </UniformGrid>
-        </Border>
-        <Grid Grid.Row="2">
-          <TextBlock Name="Total" FontSize="26" FontFamily="Segoe UI" FontWeight="SemiBold" Text="0 B"/>
-          <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" VerticalAlignment="Center">
-            <Polyline Name="DownGraph" Width="102" Height="29" Stroke="#50E2BD" StrokeThickness="1.6" StrokeLineJoin="Round"/>
-          </StackPanel>
-          <Polyline Name="UpGraph" Width="102" Height="29" Stroke="#89B9FF" StrokeThickness="1.4" StrokeLineJoin="Round" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-        </Grid>
-        <Grid Grid.Row="3">
-          <Grid.ColumnDefinitions><ColumnDefinition Width="86"/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-          <TextBlock Name="Period" Text="合计" Foreground="#A3B6CE"/>
-          <TextBlock Grid.Column="1" Name="TotalDown" Foreground="#62EDD1" Style="{StaticResource Metric}"/>
-          <TextBlock Grid.Column="2" Name="TotalUp" Foreground="#94C3FF" Style="{StaticResource Metric}"/>
-        </Grid>
-        <Border Grid.Row="4" BorderThickness="0,1,0,0" BorderBrush="#2B3B50" Margin="0,4,0,0" Padding="0,3,0,0">
-          <Grid>
-            <Grid.ColumnDefinitions><ColumnDefinition Width="86"/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-            <TextBlock Text="ChatGPT" FontSize="13" FontWeight="SemiBold"/>
-            <TextBlock Name="ChatDown" Grid.Column="1" Style="{StaticResource Metric}"/>
-            <TextBlock Name="ChatUp" Grid.Column="2" Style="{StaticResource Metric}"/>
-          </Grid>
-        </Border>
-        <Grid Grid.Row="5">
-          <Grid.ColumnDefinitions><ColumnDefinition Width="86"/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-          <TextBlock Text="Codex" FontSize="13" FontWeight="SemiBold"/>
-          <TextBlock Name="CodeDown" Grid.Column="1" Style="{StaticResource Metric}"/>
-          <TextBlock Name="CodeUp" Grid.Column="2" Style="{StaticResource Metric}"/>
-        </Grid>
-        <Grid Grid.Row="6" Background="Transparent">
-          <Ellipse Name="StatusDot" Fill="#56E5B4" Width="6" Height="6" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-          <TextBlock Name="Status" Margin="13,0,0,0" Foreground="#A4B9D0" FontSize="11.5" Text="正在统计"/>
-          <TextBlock Name="ChartNote" Foreground="#A4B9D0" FontSize="11" HorizontalAlignment="Right" Text="最近 60 秒"/>
+          <Viewbox Grid.Column="0" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,0,2,0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Path Data="M 5,0 L 5,11 M 1,7 L 5,11 L 9,7" Stroke="{DynamicResource Down}" StrokeThickness="1.7"
+                    StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    VerticalAlignment="Center" Margin="0,1,5,0"/>
+              <TextBlock Name="DownRate" Text="0 B/s" Foreground="{DynamicResource Down}" FontSize="12.5" FontWeight="SemiBold"/>
+            </StackPanel>
+          </Viewbox>
+          <Viewbox Grid.Column="1" StretchDirection="DownOnly" HorizontalAlignment="Right" Margin="2,0,0,0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+              <Path Data="M 5,11 L 5,0 M 1,4 L 5,0 L 9,4" Stroke="{DynamicResource Up}" StrokeThickness="1.7"
+                    StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    VerticalAlignment="Center" Margin="0,1,5,0"/>
+              <TextBlock Name="UpRate" Text="0 B/s" Foreground="{DynamicResource Up}" FontSize="12.5" FontWeight="SemiBold"/>
+            </StackPanel>
+          </Viewbox>
         </Grid>
       </Grid>
     </Grid>
-  </Border>
+    <Grid Name="Details" Margin="{DynamicResource DetailsInset}" Visibility="Collapsed">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="{DynamicResource HeaderHeight}"/>
+        <RowDefinition Height="43"/>
+        <RowDefinition Height="52"/>
+        <RowDefinition Height="27"/>
+        <RowDefinition Height="34"/>
+        <RowDefinition Height="34"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+      <Grid Name="Handle" Background="Transparent" Cursor="SizeAll">
+        <Control Template="{DynamicResource Fir}" Width="68" Height="77" Margin="-15,1,0,0"
+                 HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False" Focusable="False"/>
+        <Control Template="{DynamicResource Lights}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                 Margin="0,24,25,0" IsHitTestVisible="False" Focusable="False"/>
+        <StackPanel Margin="{DynamicResource TitleInset}" Orientation="Horizontal" VerticalAlignment="Center">
+          <Image Name="Mark" Width="22" Height="22" Margin="0,0,7,0"/>
+          <TextBlock FontSize="14" FontWeight="SemiBold" Text="应用流量"/>
+        </StackPanel>
+        <Border Name="Minimize" Margin="{DynamicResource FoldInset}" HorizontalAlignment="Right" VerticalAlignment="Center" Width="27" Height="26"
+                CornerRadius="6" Background="{DynamicResource Fold}" ToolTip="收起" Cursor="Hand">
+          <Path Data="M0,0 L5,5 L10,0" Stroke="{DynamicResource Chevron}" StrokeThickness="1.6" StrokeLineJoin="Round"
+                HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+      </Grid>
+      <Border Grid.Row="1" Background="{DynamicResource Tabs}" CornerRadius="8" Padding="3" VerticalAlignment="Center">
+        <UniformGrid Rows="1">
+          <RadioButton Name="Today" Content="今天" IsChecked="True"/>
+          <RadioButton Name="Yesterday" Content="昨天"/>
+          <RadioButton Name="Month" Content="本月"/>
+        </UniformGrid>
+      </Border>
+      <Grid Grid.Row="2">
+        <TextBlock Name="Total" FontSize="26" FontFamily="Segoe UI" FontWeight="SemiBold" Text="0 B"/>
+        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <Polyline Name="DownGraph" Width="102" Height="29" Stroke="{DynamicResource Down}" StrokeThickness="1.6" StrokeLineJoin="Round"/>
+        </StackPanel>
+        <Polyline Name="UpGraph" Width="102" Height="29" Stroke="{DynamicResource Up}" StrokeThickness="1.4" StrokeLineJoin="Round" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+      </Grid>
+      <Grid Grid.Row="3">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="86"/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <TextBlock Name="Period" Text="合计" Foreground="{DynamicResource Muted}"/>
+        <TextBlock Grid.Column="1" Name="TotalDown" Foreground="{DynamicResource Down}" Style="{StaticResource Metric}"/>
+        <TextBlock Grid.Column="2" Name="TotalUp" Foreground="{DynamicResource Up}" Style="{StaticResource Metric}"/>
+      </Grid>
+      <Border Grid.Row="4" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Divider}" Margin="0,4,0,0" Padding="0,3,0,0">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="86"/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <TextBlock Text="ChatGPT" FontSize="13" FontWeight="SemiBold"/>
+          <TextBlock Name="ChatDown" Grid.Column="1" Style="{StaticResource Metric}"/>
+          <TextBlock Name="ChatUp" Grid.Column="2" Style="{StaticResource Metric}"/>
+        </Grid>
+      </Border>
+      <Grid Grid.Row="5">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="86"/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <TextBlock Text="Codex" FontSize="13" FontWeight="SemiBold"/>
+        <TextBlock Name="CodeDown" Grid.Column="1" Style="{StaticResource Metric}"/>
+        <TextBlock Name="CodeUp" Grid.Column="2" Style="{StaticResource Metric}"/>
+      </Grid>
+      <Grid Grid.Row="6" Background="Transparent">
+        <Ellipse Name="StatusDot" Fill="#56E5B4" Width="6" Height="6" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+        <TextBlock Name="Status" Margin="13,0,0,0" Foreground="{DynamicResource Muted}" FontSize="11.5" Text="正在统计"/>
+        <TextBlock Name="ChartNote" Foreground="{DynamicResource Muted}" FontSize="11" HorizontalAlignment="Right" Text="最近 60 秒"/>
+      </Grid>
+    </Grid>
+  </Grid>
 </Window>

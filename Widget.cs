@@ -19,8 +19,8 @@ using Path = System.IO.Path;
 [assembly: AssemblyTitle("CodexTraffic")]
 [assembly: AssemblyProduct("CodexTraffic")]
 [assembly: AssemblyDescription("ChatGPT 和 Codex 桌面流量统计")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 internal sealed class Widget : IDisposable
 {
@@ -41,6 +41,8 @@ internal sealed class Widget : IDisposable
     private double downSpeed, upSpeed;
     private int tickCount;
     private bool expanded, dragging, hiddenAtLogin;
+    private bool christmas = true;
+    private ResourceDictionary christmasTheme;
     private Point press;
     private Forms.ToolStripMenuItem pin, autostart, visibility;
     private readonly Grid compact, details;
@@ -87,6 +89,7 @@ internal sealed class Widget : IDisposable
             icon.Handle, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
         Element<Image>("Mark").Source = view.Icon;
         LoadPreferences();
+        ApplySkin();
         AttachDrag(compact);
         AttachDrag(Element<Grid>("Handle"));
         Element<Border>("Minimize").MouseLeftButtonDown += delegate(object sender, MouseButtonEventArgs e) {
@@ -126,6 +129,8 @@ internal sealed class Widget : IDisposable
                 }
                 view.Topmost = bool.Parse(fields[2]);
                 hiddenAtLogin = bool.Parse(fields[3]);
+                // Earlier builds wrote just four lines. Preserve their placement and startup settings.
+                if (fields.Length > 4) christmas = fields[4] != "classic";
             }
         }
         catch (Exception) { /* Use the default placement if the settings were reset. */ }
@@ -139,7 +144,7 @@ internal sealed class Widget : IDisposable
             File.WriteAllLines(preferences, new[] {
                 (view.Left + view.Width).ToString(CultureInfo.InvariantCulture),
                 (view.Top + view.Height).ToString(CultureInfo.InvariantCulture),
-                view.Topmost.ToString(), hiddenAtLogin.ToString()
+                view.Topmost.ToString(), hiddenAtLogin.ToString(), christmas ? "christmas" : "classic"
             });
         }
         catch (IOException) { }
@@ -190,19 +195,37 @@ internal sealed class Widget : IDisposable
         };
     }
 
-    private void ToggleDetails()
+    private void ApplySkin()
+    {
+        if (christmas && christmasTheme == null)
+        {
+            using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Christmas.xaml"))
+                christmasTheme = (ResourceDictionary)XamlReader.Load(stream);
+        }
+        // Classic colors live on the Window. The skin overrides only its visual subtree.
+        Element<Grid>("Shell").Resources = christmas ? christmasTheme : new ResourceDictionary();
+        Element<Image>("Mark").Visibility = christmas ? Visibility.Collapsed : Visibility.Visible;
+        ResizeAtAnchor();
+    }
+
+    private void ResizeAtAnchor()
     {
         double right = view.Left + view.Width;
         double bottom = view.Top + view.Height;
-        expanded = !expanded;
-        view.Width = expanded ? 332 : 204;
-        view.Height = expanded ? 292 : 82;
+        view.Width = expanded ? 332 : (christmas ? 264 : 204);
+        view.Height = expanded ? (christmas ? 322 : 292) : (christmas ? 100 : 82);
         view.Left = right - view.Width;
         view.Top = bottom - view.Height;
+        Constrain();
+    }
+
+    private void ToggleDetails()
+    {
+        expanded = !expanded;
+        ResizeAtAnchor();
         compact.Visibility = expanded ? Visibility.Collapsed : Visibility.Visible;
         details.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
         if (expanded) today.IsChecked = true;
-        Constrain();
         Refresh();
     }
 
@@ -258,6 +281,13 @@ internal sealed class Widget : IDisposable
         pin = new Forms.ToolStripMenuItem("总在最前");
         pin.Click += delegate { view.Topmost = !view.Topmost; Remember(); };
         menu.Items.Add(pin);
+        var skin = new Forms.ToolStripMenuItem("圣诞树皮肤") { Checked = christmas, CheckOnClick = true };
+        skin.Click += delegate {
+            christmas = skin.Checked;
+            ApplySkin();
+            Remember();
+        };
+        menu.Items.Add(skin);
         autostart = new Forms.ToolStripMenuItem("登录时启动");
         autostart.Click += delegate { ToggleStartup(); };
         menu.Items.Add(autostart);
